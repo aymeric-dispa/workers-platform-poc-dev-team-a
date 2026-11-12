@@ -1,0 +1,29 @@
+# The team repository's only pipeline.
+#
+# After a merge to main it asks the PLATFORM's pipeline to deploy this commit.
+# Nothing is uploaded from here and there is no Cloudflare token in this
+# repository. PLATFORM_DEPLOY_TOKEN is a GitHub token that can start workflows
+# in the platform repository; the platform decides what "team-a" means (which
+# repository, route, bindings and limits) in its own policy file.
+name: Request deploy
+
+on:
+  push:
+    branches: [main]
+    paths: ["src/**"]
+  workflow_dispatch:
+
+jobs:
+  request-deploy:
+    name: Ask the platform to deploy this commit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Start "Deploy tenant" in the platform repository
+        env:
+          GH_TOKEN: ${{ secrets.PLATFORM_DEPLOY_TOKEN }}
+        run: |
+          gh workflow run deploy-tenant.yml \
+            -R aymeric-dispa/workers-platform-poc --ref main \
+            -f team=team-a -f ref="$GITHUB_SHA"
+          echo "Requested: team-a @ $GITHUB_SHA. The upload runs in the platform repository:" >> "$GITHUB_STEP_SUMMARY"
+          echo "https://github.com/aymeric-dispa/workers-platform-poc/actions/workflows/deploy-tenant.yml" >> "$GITHUB_STEP_SUMMARY"
