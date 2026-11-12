@@ -35,6 +35,9 @@ export default {
       case url.pathname === "/" || url.pathname === "/whoami":
         return json({ ...info, message: "Hello from Team A's orders API" });
 
+      case url.pathname === "/version":
+        return json({ ...info, version: "2026-11-12", shipped_from: "team A's own repository, by a merge" });
+
       case url.pathname === "/kv":
         return writeOwnKv(env, info);
 
